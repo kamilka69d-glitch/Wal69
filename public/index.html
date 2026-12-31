@@ -149,6 +149,30 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #9b6cff22; }
   border-radius:14px; padding:13px 18px;
 }
 
+#cams { /* WAL69_CAMERA_FIX */
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,150px),1fr));
+  align-items: start !important;
+  justify-items: stretch;
+  gap: 10px;
+}
+#cams > * {
+  position: relative !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 16 / 9 !important;
+  overflow: hidden !important;
+}
+#cams video {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  object-fit: contain !important;
+  object-position: center !important;
+}
+
 </style>
 <div id="entry"><h1>COMMAND<br>LIVE.</h1><p>Prywatny pokaz i transmisja kamer</p><p><input id="code" placeholder="Kod pokoju"></p><p><input id="host" type="password" placeholder="Hasło prowadzącego (opcjonalne)"></p><button id="create">Utwórz pokój</button> <button id="join">Dołącz</button><p id="entryStatus"></p></div>
 <main id="app"><header><b style="color:#ff4164">COMMAND LIVE</b><small id="roomLabel"></small><small id="status">Połączono</small></header><div id="stage"><small id="empty">Prowadzący wybiera zdjęcia</small><img id="photo" hidden></div><div id="cams"></div><footer><button id="camera">Włącz tylną kamerę</button><button id="leave">Wyjdź</button><button id="share">Kopiuj link</button><span id="controls" hidden><label>＋ Zdjęcia<input type="file" id="files" accept="image/*" multiple hidden></label><button id="start">Start</button><button id="pause">Pauza</button><button id="next">Losuj</button></span><div id="progress"></div></footer>
