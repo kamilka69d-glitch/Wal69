@@ -121,9 +121,41 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #9b6cff22; }
   #entry { margin: 5vh auto; padding: 28px 18px; }
 }
 
+
+/* WAL69_FULLSCREEN_V1 */
+#stage, #cams { position: relative; }
+#stage { cursor: zoom-in; }
+#photo { cursor: zoom-in; }
+#cams video { cursor: zoom-in; }
+#fullscreenButton {
+  position: absolute; right: 12px; top: 12px; z-index: 5;
+  background: #8150e9; color: white; border: 0;
+  border-radius: 12px; padding: 12px 16px;
+}
+#fullscreenLayer {
+  display:none; position:fixed; inset:0; z-index:99999;
+  background:#08080e; align-items:center; justify-content:center;
+  padding:12px;
+}
+#fullscreenLayer.active { display:flex; }
+#fullscreenLayer img, #fullscreenLayer video {
+  max-width:100%; max-height:100%; width:auto; height:auto;
+  object-fit:contain; border-radius:12px;
+}
+#fullscreenLayer video { width:100%; height:100%; }
+#fullscreenClose {
+  position:absolute; top:15px; right:15px; z-index:2;
+  background:#8150e9; color:white; border:0;
+  border-radius:14px; padding:13px 18px;
+}
+
 </style>
 <div id="entry"><h1>COMMAND<br>LIVE.</h1><p>Prywatny pokaz i transmisja kamer</p><p><input id="code" placeholder="Kod pokoju"></p><p><input id="host" type="password" placeholder="Hasło prowadzącego (opcjonalne)"></p><button id="create">Utwórz pokój</button> <button id="join">Dołącz</button><p id="entryStatus"></p></div>
-<main id="app"><header><b style="color:#ff4164">COMMAND LIVE</b><small id="roomLabel"></small><small id="status">Połączono</small></header><div id="stage"><small id="empty">Prowadzący wybiera zdjęcia</small><img id="photo" hidden></div><div id="cams"></div><footer><button id="camera">Włącz tylną kamerę</button><button id="leave">Wyjdź</button><button id="share">Kopiuj link</button><span id="controls" hidden><label>＋ Zdjęcia<input type="file" id="files" accept="image/*" multiple hidden></label><button id="start">Start</button><button id="pause">Pauza</button><button id="next">Losuj</button></span><div id="progress"></div></footer></main>
+<main id="app"><header><b style="color:#ff4164">COMMAND LIVE</b><small id="roomLabel"></small><small id="status">Połączono</small></header><div id="stage"><small id="empty">Prowadzący wybiera zdjęcia</small><img id="photo" hidden></div><div id="cams"></div><footer><button id="camera">Włącz tylną kamerę</button><button id="leave">Wyjdź</button><button id="share">Kopiuj link</button><span id="controls" hidden><label>＋ Zdjęcia<input type="file" id="files" accept="image/*" multiple hidden></label><button id="start">Start</button><button id="pause">Pauza</button><button id="next">Losuj</button></span><div id="progress"></div></footer>
+<div id="fullscreenLayer">
+<button id="fullscreenClose" type="button">✕ Zamknij</button>
+</div>
+</main>
 <script type="module">
 import {Room,RoomEvent,Track,createLocalVideoTrack} from 'https://esm.sh/livekit-client@2.15.13';
 const $=id=>document.getElementById(id);let room,owner=false,images=[],idx=-1,current=null,running=false,deadline=0,remaining=10000,timer,localTrack;const enc=new TextEncoder(),dec=new TextDecoder();
@@ -181,4 +213,57 @@ if(images.length&&!current)draw();
 $('start').onclick=()=>{if(!current)return;running=true;deadline=Date.now()+remaining;send({type:'state',image:current,deadline,running})};$('pause').onclick=()=>{remaining=Math.max(0,deadline-Date.now());running=false;send({type:'state',image:current,deadline,running})};$('next').onclick=draw;
 $('camera').onclick=async()=>{try{if(localTrack){await room.localParticipant.unpublishTrack(localTrack);localTrack.stop();localTrack=null;$('camera').textContent='Włącz tylną kamerę'}else{localTrack=await createLocalVideoTrack({facingMode:'environment',resolution:{width:640,height:360,frameRate:15}});await room.localParticipant.publishTrack(localTrack);$('camera').textContent='Wyłącz kamerę'}render()}catch(e){msg('Kamera: '+e.message)}};
 $('leave').onclick=async()=>{clearInterval(timer);await room.disconnect();location.href=location.pathname};$('share').onclick=async()=>{await navigator.clipboard.writeText(location.origin+location.pathname+'?room='+encodeURIComponent($('code').value));msg('Link skopiowany')};
+
+
+/* WAL69_FULLSCREEN_V1 */
+(() => {
+ const layer=document.getElementById('fullscreenLayer');
+ const close=document.getElementById('fullscreenClose');
+ const stage=document.getElementById('stage');
+ const photo=document.getElementById('photo');
+ if(!layer || !stage || !photo) return;
+
+ const open=(el)=>{
+   if(!el || !el.src) return;
+   layer.querySelectorAll('img,video').forEach(x=>x.remove());
+   const copy=el.cloneNode(true);
+   copy.removeAttribute('id');
+   copy.controls=el.tagName==='VIDEO';
+   layer.appendChild(copy);
+   layer.classList.add('active');
+   if(layer.requestFullscreen) layer.requestFullscreen().catch(()=>{});
+ };
+ const hide=()=>{
+   layer.classList.remove('active');
+   layer.querySelectorAll('img,video').forEach(x=>x.remove());
+   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+ };
+ close.addEventListener('click',hide);
+ layer.addEventListener('click',e=>{if(e.target===layer)hide();});
+ photo.addEventListener('click',()=>open(photo));
+ stage.addEventListener('click',e=>{
+   if(e.target===stage && photo.src) open(photo);
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
+
+ const button=document.createElement('button');
+ button.id='fullscreenButton';
+ button.type='button';
+ button.textContent='⛶ Pełny ekran';
+ button.addEventListener('click',()=>{
+   if(photo.src) open(photo);
+   else if(document.documentElement.requestFullscreen)
+     document.documentElement.requestFullscreen().catch(()=>{});
+ });
+ stage.appendChild(button);
+
+ const cams=document.getElementById('cams');
+ if(cams){
+   cams.addEventListener('click',e=>{
+     const v=e.target.closest('video');
+     if(v) open(v);
+   });
+ }
+})();
+
 </script></html>
