@@ -1,5 +1,127 @@
 <!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>COMMAND LIVE</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#100b10;color:#fff;font:14px system-ui}button,input,label{font:inherit}button,label{background:#e52e53;color:white;border:0;border-radius:8px;padding:10px;cursor:pointer}button:disabled{opacity:.4}input{background:#261820;color:white;border:1px solid #663047;border-radius:8px;padding:12px;width:100%}#entry{max-width:420px;margin:12vh auto;padding:24px}h1{font-size:clamp(35px,8vw,64px);color:#ff4164;line-height:.9}#app{height:100dvh;display:none;grid-template-rows:auto minmax(0,1fr) auto auto;gap:6px;padding:8px;max-width:1100px;margin:auto}header,footer{display:flex;gap:6px;align-items:center;justify-content:space-between}#stage{min-height:0;display:grid;place-items:center;background:#21131d;border:1px solid #673045;border-radius:12px;overflow:hidden}#stage img{max-height:100%;max-width:100%;object-fit:contain}#stage img[hidden]{display:none}#cams{height:min(25dvh,230px);display:grid;gap:3px;overflow:hidden}.tile{position:relative;background:#32232d;min-height:0;border-radius:5px;overflow:hidden;display:grid;place-items:center}.tile video{width:100%;height:100%;object-fit:cover}.tile span{position:absolute;bottom:2px;left:2px;background:#100b10bb;padding:2px 4px;font-size:10px}#status{color:#ff91aa}footer{flex-wrap:wrap}#progress{height:3px;background:#e52e53;grid-column:1/-1}small{color:#bd9ba8}</style>
+<style>*{box-sizing:border-box}body{margin:0;background:#100b10;color:#fff;font:14px system-ui}button,input,label{font:inherit}button,label{background:#e52e53;color:white;border:0;border-radius:8px;padding:10px;cursor:pointer}button:disabled{opacity:.4}input{background:#261820;color:white;border:1px solid #663047;border-radius:8px;padding:12px;width:100%}#entry{max-width:420px;margin:12vh auto;padding:24px}h1{font-size:clamp(35px,8vw,64px);color:#ff4164;line-height:.9}#app{height:100dvh;display:none;grid-template-rows:auto minmax(0,1fr) auto auto;gap:6px;padding:8px;max-width:1100px;margin:auto}header,footer{display:flex;gap:6px;align-items:center;justify-content:space-between}#stage{min-height:0;display:grid;place-items:center;background:#21131d;border:1px solid #673045;border-radius:12px;overflow:hidden}#stage img{max-height:100%;max-width:100%;object-fit:contain}#stage img[hidden]{display:none}#cams{height:min(25dvh,230px);display:grid;gap:3px;overflow:hidden}.tile{position:relative;background:#32232d;min-height:0;border-radius:5px;overflow:hidden;display:grid;place-items:center}.tile video{width:100%;height:100%;object-fit:cover}.tile span{position:absolute;bottom:2px;left:2px;background:#100b10bb;padding:2px 4px;font-size:10px}#status{color:#ff91aa}footer{flex-wrap:wrap}#progress{height:3px;background:#e52e53;grid-column:1/-1}small{color:#bd9ba8}
+/* WAL69_PREMIUM_DESIGN */
+:root {
+  color-scheme: dark;
+  --bg: #090910;
+  --panel: #13131f;
+  --panel2: #1b1b2a;
+  --accent: #9b6cff;
+  --accent2: #d16cff;
+  --text: #f7f4ff;
+  --muted: #9290a7;
+  --line: rgba(190,160,255,.16);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; min-height: 100%; background: var(--bg);
+  color: var(--text); font-family: Inter, system-ui, sans-serif;
+}
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% -20%, rgba(132,75,255,.22), transparent 55%),
+    linear-gradient(145deg,#090910,#10101b 55%,#090910);
+}
+button, input, label { font: inherit; }
+button, label {
+  border: 1px solid var(--line); border-radius: 14px;
+  padding: 12px 18px; color: var(--text);
+  background: linear-gradient(135deg,#29243b,#191827);
+  cursor: pointer; transition: .2s ease;
+}
+button:hover, label:hover {
+  border-color: var(--accent); transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(139,92,246,.2);
+}
+button:active { transform: scale(.97); }
+input {
+  color: white; background: #10101a; border: 1px solid var(--line);
+  border-radius: 13px; padding: 14px 16px; outline: none;
+  max-width: 100%;
+}
+input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #9b6cff22; }
+#entry {
+  width: min(440px, calc(100% - 32px)); margin: 8vh auto;
+  padding: 34px 26px; text-align: center;
+  background: linear-gradient(145deg,rgba(30,27,48,.96),rgba(15,15,25,.97));
+  border: 1px solid var(--line); border-radius: 28px;
+  box-shadow: 0 25px 90px #0009, inset 0 1px #ffffff0c;
+}
+#entry h1 {
+  font-size: clamp(42px,12vw,66px); line-height: .92;
+  letter-spacing: -3px; margin: 8px 0 18px;
+  background: linear-gradient(110deg,#fff,#c7a8ff 55%,#a36bff);
+  -webkit-background-clip: text; color: transparent;
+}
+#entry p { color: var(--muted); }
+#entry input { width: 100%; }
+#entry button { margin: 5px 3px; min-width: 125px; }
+#create, #start {
+  background: linear-gradient(110deg,#8150e9,#bd65ef);
+  border: 0; color: white; font-weight: 750;
+}
+#app { width: min(1500px,100%); margin: auto; padding: 16px; }
+#app header {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 16px 20px; margin-bottom: 16px;
+  background: #151522dd; border: 1px solid var(--line);
+  border-radius: 19px; box-shadow: 0 10px 35px #0004;
+}
+#app header b { color: #c19aff !important; letter-spacing: 2px; }
+#app header small { color: var(--muted); }
+#status {
+  margin-left: auto; padding: 7px 11px; border-radius: 30px;
+  background: #30264a; color: #d9c6ff !important;
+}
+#stage {
+  position: relative; min-height: 220px; height: min(65vh,680px);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; padding: 12px;
+  background: radial-gradient(ellipse,#222039,#101019 70%);
+  border: 1px solid var(--line); border-radius: 23px;
+  box-shadow: 0 18px 55px #0007;
+}
+#photo {
+  max-width: 100%; max-height: 100%; width: auto; height: auto;
+  object-fit: contain; border-radius: 12px;
+  box-shadow: 0 12px 45px #0009;
+}
+#empty { color: var(--muted); font-size: 14px; }
+#cams {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 12px; padding: 16px 2px;
+}
+#cams video {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; border-radius: 13px;
+}
+#cams > * {
+  overflow: hidden; border-radius: 16px;
+  border: 1px solid var(--line); background: #171624;
+  box-shadow: 0 8px 25px #0005;
+}
+#app footer {
+  display: flex; align-items: center; justify-content: center;
+  flex-wrap: wrap; gap: 10px; padding: 16px;
+  background: #151522dd; border: 1px solid var(--line);
+  border-radius: 20px;
+}
+#controls { display: contents; }
+#progress { color: var(--muted); font-size: 13px; }
+#camera, #next { border-color: #9b6cff66; }
+#leave { background: #351c2b; border-color: #9b4266; }
+#share { background: #222039; }
+@media (max-width: 600px) {
+  #app { padding: 9px; }
+  #app header { padding: 13px; gap: 9px; }
+  #stage { height: 52vh; min-height: 190px; border-radius: 17px; }
+  #app footer { padding: 12px 8px; gap: 7px; }
+  #app footer button, #app footer label { padding: 11px 12px; font-size: 13px; }
+  #entry { margin: 5vh auto; padding: 28px 18px; }
+}
+
+</style>
 <div id="entry"><h1>COMMAND<br>LIVE.</h1><p>Prywatny pokaz i transmisja kamer</p><p><input id="code" placeholder="Kod pokoju"></p><p><input id="host" type="password" placeholder="Hasło prowadzącego (opcjonalne)"></p><button id="create">Utwórz pokój</button> <button id="join">Dołącz</button><p id="entryStatus"></p></div>
 <main id="app"><header><b style="color:#ff4164">COMMAND LIVE</b><small id="roomLabel"></small><small id="status">Połączono</small></header><div id="stage"><small id="empty">Prowadzący wybiera zdjęcia</small><img id="photo" hidden></div><div id="cams"></div><footer><button id="camera">Włącz tylną kamerę</button><button id="leave">Wyjdź</button><button id="share">Kopiuj link</button><span id="controls" hidden><label>＋ Zdjęcia<input type="file" id="files" accept="image/*" multiple hidden></label><button id="start">Start</button><button id="pause">Pauza</button><button id="next">Losuj</button></span><div id="progress"></div></footer></main>
 <script type="module">
