@@ -13,7 +13,49 @@ function isOwner(p){try{return JSON.parse(p.metadata||'{}').owner===true}catch{r
 function render(){const ps=[room.localParticipant,...room.remoteParticipants.values()];const el=$('cams');el.innerHTML='';const cols=Math.ceil(Math.sqrt(ps.length*1.7));el.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;el.style.gridTemplateRows=`repeat(${Math.ceil(ps.length/cols)},minmax(0,1fr))`;ps.forEach((p,i)=>{const tile=document.createElement('div');tile.className='tile';const track=[...p.videoTrackPublications.values()].find(x=>x.track)?.track;if(track)tile.append(track.attach());const name=document.createElement('span');name.textContent=i===0?'Ty':(isOwner(p)?'Prowadzący':'Uczestnik '+i);tile.append(name);el.append(tile)})}
 async function join(){try{const code=$('code').value.trim(),host=$('host').value;const r=await fetch('/.netlify/functions/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:code,host})});const d=await r.json();if(!r.ok)throw Error(d.error);owner=d.owner;room=new Room({adaptiveStream:true,dynacast:true});room.on(RoomEvent.TrackSubscribed,render).on(RoomEvent.TrackUnsubscribed,render).on(RoomEvent.LocalTrackPublished,render).on(RoomEvent.LocalTrackUnpublished,render).on(RoomEvent.ParticipantConnected,render).on(RoomEvent.ParticipantDisconnected,render).on(RoomEvent.DataReceived,(bytes,p)=>{try{const m=JSON.parse(dec.decode(bytes));if(m.type==='request'&&owner&&current)send({type:'state',image:current,deadline,running},p.identity);if(m.type==='state'&&isOwner(p)){show(m.image);running=m.running;deadline=m.deadline;msg(running?'Pokaz na żywo':'Pauza')}}catch{}});await room.connect(d.url,d.token);$('entry').style.display='none';$('app').style.display='grid';$('roomLabel').textContent=code;$('controls').hidden=!owner;render();if(!owner)send({type:'request'});timer=setInterval(()=>{if(running){const left=Math.max(0,deadline-Date.now());$('progress').style.width=(left/100)+'%';if(owner&&left===0)draw()}},100);history.replaceState(null,'','?room='+encodeURIComponent(code));}catch(e){$('entryStatus').textContent=e.message}}
 $('create').onclick=()=>{$('code').value=crypto.randomUUID();join()};$('join').onclick=join;
-$('files').onchange=async e=>{for(const f of e.target.files){const bitmap=await createImageBitmap(f);const scale=Math.min(1,640/Math.max(bitmap.width,bitmap.height));const c=document.createElement('canvas');c.width=Math.round(bitmap.width*scale);c.height=Math.round(bitmap.height*scale);c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close();const s=c.toDataURL('image/jpeg',.65);if(enc.encode(JSON.stringify({type:'state',image:s})).length<14000)images.push(s);else msg('Pominięto zbyt duże zdjęcie')}if(images.length&&!current)draw()};
+$('files').onchange=async e=>{
+for(const f of e.target.files){
+try{
+const bitmap=await createImageBitmap(f);
+let size=640;
+let quality=.65;
+let accepted=false;
+
+for(let attempt=0;attempt<30;attempt++){
+const scale=Math.min(1,size/Math.max(bitmap.width,bitmap.height));
+const c=document.createElement('canvas');
+
+c.width=Math.max(1,Math.round(bitmap.width*scale));
+c.height=Math.max(1,Math.round(bitmap.height*scale));
+
+c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);
+
+const s=c.toDataURL('image/jpeg',quality);
+
+if(enc.encode(JSON.stringify({type:'state',image:s})).length<14000){
+images.push(s);
+accepted=true;
+break;
+}
+
+if(quality>.25){
+quality-=.05;
+}else{
+size=Math.round(size*.85);
+quality=.60;
+}
+}
+
+bitmap.close();
+
+if(!accepted)msg('Nie udało się zmniejszyć zdjęcia');
+}catch(err){
+msg('Błąd zdjęcia: '+f.name);
+}
+}
+
+if(images.length&&!current)draw();
+};
 $('start').onclick=()=>{if(!current)return;running=true;deadline=Date.now()+remaining;send({type:'state',image:current,deadline,running})};$('pause').onclick=()=>{remaining=Math.max(0,deadline-Date.now());running=false;send({type:'state',image:current,deadline,running})};$('next').onclick=draw;
 $('camera').onclick=async()=>{try{if(localTrack){await room.localParticipant.unpublishTrack(localTrack);localTrack.stop();localTrack=null;$('camera').textContent='Włącz tylną kamerę'}else{localTrack=await createLocalVideoTrack({facingMode:'environment',resolution:{width:640,height:360,frameRate:15}});await room.localParticipant.publishTrack(localTrack);$('camera').textContent='Wyłącz kamerę'}render()}catch(e){msg('Kamera: '+e.message)}};
 $('leave').onclick=async()=>{clearInterval(timer);await room.disconnect();location.href=location.pathname};$('share').onclick=async()=>{await navigator.clipboard.writeText(location.origin+location.pathname+'?room='+encodeURIComponent($('code').value));msg('Link skopiowany')};
