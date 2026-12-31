@@ -17,4 +17,76 @@ $('files').onchange=async e=>{for(const f of e.target.files){const bitmap=await 
 $('start').onclick=()=>{if(!current)return;running=true;deadline=Date.now()+remaining;send({type:'state',image:current,deadline,running})};$('pause').onclick=()=>{remaining=Math.max(0,deadline-Date.now());running=false;send({type:'state',image:current,deadline,running})};$('next').onclick=draw;
 $('camera').onclick=async()=>{try{if(localTrack){await room.localParticipant.unpublishTrack(localTrack);localTrack.stop();localTrack=null;$('camera').textContent='Włącz tylną kamerę'}else{localTrack=await createLocalVideoTrack({facingMode:'environment',resolution:{width:640,height:360,frameRate:15}});await room.localParticipant.publishTrack(localTrack);$('camera').textContent='Wyłącz kamerę'}render()}catch(e){msg('Kamera: '+e.message)}};
 $('leave').onclick=async()=>{clearInterval(timer);await room.disconnect();location.href=location.pathname};$('share').onclick=async()=>{await navigator.clipboard.writeText(location.origin+location.pathname+'?room='+encodeURIComponent($('code').value));msg('Link skopiowany')};
+
+<script>
+/* AUTO_IMAGE_COMPRESS_V1 */
+(() => {
+  const original = FileReader.prototype.readAsDataURL;
+
+  function toBlob(canvas, quality) {
+    return new Promise(resolve =>
+      canvas.toBlob(resolve, "image/jpeg", quality)
+    );
+  }
+
+  async function compress(file) {
+    if (!file.type.startsWith("image/")) return file;
+    if (file.size < 9500) return file;
+
+    let bitmap;
+    try {
+      bitmap = await createImageBitmap(file);
+      let w = bitmap.width;
+      let h = bitmap.height;
+
+      const ratio = Math.min(1, 1200 / Math.max(w, h));
+      w = Math.max(1, Math.round(w * ratio));
+      h = Math.max(1, Math.round(h * ratio));
+
+      for (let i = 0; i < 12; i++) {
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(bitmap, 0, 0, w, h);
+
+        for (const q of [0.85, 0.7, 0.55, 0.4]) {
+          const result = await toBlob(canvas, q);
+          if (result && result.size <= 9500) {
+            return result;
+          }
+        }
+
+        w = Math.max(1, Math.round(w * 0.72));
+        h = Math.max(1, Math.round(h * 0.72));
+      }
+
+      throw new Error("Nie udało się zmniejszyć zdjęcia");
+    } finally {
+      if (bitmap) bitmap.close();
+    }
+  }
+
+  FileReader.prototype.readAsDataURL = function(file) {
+    const reader = this;
+
+    if (!file.type.startsWith("image/")) {
+      return original.call(reader, file);
+    }
+
+    compress(file)
+      .then(blob => original.call(reader, blob))
+      .catch(error => {
+        console.warn("Błąd kompresji:", error);
+        original.call(reader, file);
+      });
+  };
+
+  console.log("Automatyczna kompresja zdjęć aktywna");
+})();
+</script>
+
 </script></html>
