@@ -1,0 +1,1 @@
+COMMAND LIVE — konfiguracja\n1. Utwórz projekt LiveKit Cloud.\n2. W Netlify ustaw LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, HOST_PASSWORD jako zmienne środowiskowe.\n3. Wdróż projekt przez Git lub Netlify CLI.\n4. Wpisz hasło prowadzącego i utwórz pokój.\n5. Udostępnij link uczestnikom.\n
