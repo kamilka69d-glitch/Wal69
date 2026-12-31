@@ -173,6 +173,60 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #9b6cff22; }
   object-position: center !important;
 }
 
+/* WAL69_FIXED_CAMERA_AREA */
+#stage {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: min(58vh, 620px) !important;
+  min-height: 220px !important;
+  overflow: hidden !important;
+}
+
+#photo {
+  position: relative !important;
+  display: block;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+}
+
+#cams {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 190px)) !important;
+  justify-content: center !important;
+  align-items: start !important;
+  width: 100% !important;
+  min-height: 110px !important;
+  height: auto !important;
+  margin-top: 16px !important;
+  padding: 12px !important;
+  overflow: visible !important;
+  gap: 12px !important;
+}
+
+#cams > * {
+  position: relative !important;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+#cams video {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
 </style>
 <div id="entry"><h1>COMMAND<br>LIVE.</h1><p>Prywatny pokaz i transmisja kamer</p><p><input id="code" placeholder="Kod pokoju"></p><p><input id="host" type="password" placeholder="Hasło prowadzącego (opcjonalne)"></p><button id="create">Utwórz pokój</button> <button id="join">Dołącz</button><p id="entryStatus"></p></div>
 <main id="app"><header><b style="color:#ff4164">COMMAND LIVE</b><small id="roomLabel"></small><small id="status">Połączono</small></header><div id="stage"><small id="empty">Prowadzący wybiera zdjęcia</small><img id="photo" hidden></div><div id="cams"></div><footer><button id="camera">Włącz tylną kamerę</button><button id="leave">Wyjdź</button><button id="share">Kopiuj link</button><span id="controls" hidden><label>＋ Zdjęcia<input type="file" id="files" accept="image/*" multiple hidden></label><button id="start">Start</button><button id="pause">Pauza</button><button id="next">Losuj</button></span><div id="progress"></div></footer>
