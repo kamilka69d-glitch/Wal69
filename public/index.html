@@ -227,6 +227,250 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #9b6cff22; }
   object-fit: cover !important;
 }
 
+
+/* WAL69 — COMPLETE NEW DESIGN */
+:root {
+  color-scheme: dark;
+  --wal-bg: #11101a;
+  --wal-panel: #1d1a2a;
+  --wal-panel2: #272238;
+  --wal-purple: #9b5cff;
+  --wal-pink: #e85aab;
+  --wal-text: #f7f3ff;
+  --wal-muted: #aaa1ba;
+  --wal-border: rgba(190,160,255,.16);
+}
+
+* { box-sizing: border-box; }
+
+html {
+  min-height: 100%;
+  background: var(--wal-bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% -20%, rgba(139,75,220,.2), transparent 55%),
+    var(--wal-bg) !important;
+  color: var(--wal-text) !important;
+  font-family: Inter, system-ui, -apple-system, sans-serif !important;
+}
+
+#entry, #app {
+  width: min(1200px, calc(100% - 28px));
+  margin: 18px auto;
+}
+
+#entry {
+  padding: 26px;
+  background: linear-gradient(145deg,#211c30,#171522);
+  border: 1px solid var(--wal-border);
+  border-radius: 22px;
+  box-shadow: 0 18px 60px rgba(0,0,0,.28);
+}
+
+#app {
+  padding: 18px;
+  background: rgba(24,21,34,.92);
+  border: 1px solid var(--wal-border);
+  border-radius: 24px;
+  box-shadow: 0 22px 70px rgba(0,0,0,.3);
+}
+
+header {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border: 1px solid var(--wal-border);
+  border-radius: 16px;
+  background: #211d30;
+}
+
+header b {
+  color: #d7a4ff !important;
+  font-size: 20px;
+  letter-spacing: 2px;
+}
+
+#status {
+  color: #9de7bd !important;
+}
+
+#stage {
+  position: relative !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  min-height: 220px;
+  height: min(58vh, 590px) !important;
+  margin: 0 0 18px !important;
+  padding: 10px !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(190,160,255,.22);
+  border-radius: 20px;
+  background: #0c0b12 !important;
+  box-shadow: 0 12px 35px rgba(0,0,0,.25);
+}
+
+#stage img, #photo {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain !important;
+  border-radius: 12px;
+}
+
+#cams {
+  position: relative !important;
+  inset: auto !important;
+  z-index: 1 !important;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr));
+  align-items: start;
+  gap: 12px !important;
+  width: 100% !important;
+  min-height: 90px;
+  margin: 0 0 18px !important;
+  padding: 14px !important;
+  overflow: visible !important;
+  border: 1px solid var(--wal-border);
+  border-radius: 20px;
+  background: linear-gradient(145deg,#211d30,#191624) !important;
+}
+
+#cams > * {
+  position: relative !important;
+  inset: auto !important;
+  float: none !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  overflow: hidden;
+  border: 1px solid rgba(190,160,255,.18);
+  border-radius: 14px;
+  background: #100e18;
+}
+
+#cams video {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 16 / 9;
+  object-fit: cover !important;
+  border-radius: 12px;
+  background: #09080e;
+}
+
+button, input, select {
+  font: inherit;
+}
+
+button {
+  min-height: 42px;
+  padding: 10px 17px !important;
+  border: 1px solid rgba(190,160,255,.2) !important;
+  border-radius: 12px !important;
+  background: #302741 !important;
+  color: #fff !important;
+  font-weight: 650 !important;
+  cursor: pointer;
+  transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  background: #49345f !important;
+  box-shadow: 0 7px 22px rgba(155,92,255,.2);
+}
+
+button:active { transform: scale(.97); }
+
+input, select {
+  min-height: 44px;
+  padding: 10px 13px !important;
+  color: var(--wal-text) !important;
+  background: #15121f !important;
+  border: 1px solid var(--wal-border) !important;
+  border-radius: 11px !important;
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: var(--wal-purple) !important;
+  box-shadow: 0 0 0 3px rgba(155,92,255,.13);
+}
+
+#controls, #files {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  margin: 12px 0;
+  border: 1px solid var(--wal-border);
+  border-radius: 16px;
+  background: #1d1a2a;
+}
+
+#start, #create, #join, #camera {
+  background: linear-gradient(120deg,#8b4ee8,#c34eae) !important;
+  border-color: transparent !important;
+}
+
+#leave {
+  background: #512532 !important;
+  border-color: #7d354b !important;
+}
+
+#share {
+  background: #302741 !important;
+}
+
+small, label {
+  color: var(--wal-muted);
+}
+
+#entry p, #app p {
+  line-height: 1.5;
+}
+
+@media (max-width: 650px) {
+  #entry, #app {
+    width: calc(100% - 16px);
+    margin: 8px auto;
+  }
+
+  #entry, #app { padding: 12px; }
+
+  #stage {
+    height: 43vh !important;
+    min-height: 190px;
+    border-radius: 15px;
+  }
+
+  #cams {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 8px !important;
+    padding: 9px !important;
+  }
+
+  button {
+    min-height: 40px;
+    padding: 9px 12px !important;
+  }
+}
+
 </style>
 <div id="entry"><h1>COMMAND<br>LIVE.</h1><p>Prywatny pokaz i transmisja kamer</p><p><input id="code" placeholder="Kod pokoju"></p><p><input id="host" type="password" placeholder="Hasło prowadzącego (opcjonalne)"></p><button id="create">Utwórz pokój</button> <button id="join">Dołącz</button><p id="entryStatus"></p></div>
 <main id="app"><header><b style="color:#ff4164">COMMAND LIVE</b><small id="roomLabel"></small><small id="status">Połączono</small></header><div id="stage"><small id="empty">Prowadzący wybiera zdjęcia</small><img id="photo" hidden></div><div id="cams"></div><footer><button id="camera">Włącz tylną kamerę</button><button id="leave">Wyjdź</button><button id="share">Kopiuj link</button><span id="controls" hidden><label>＋ Zdjęcia<input type="file" id="files" accept="image/*" multiple hidden></label><button id="start">Start</button><button id="pause">Pauza</button><button id="next">Losuj</button></span><div id="progress"></div></footer>
