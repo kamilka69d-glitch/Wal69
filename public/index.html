@@ -593,6 +593,95 @@ small, label {
   object-fit:contain!important;
 }
 
+
+/* WAL69 MOBILE CAMERA SEPARATION */
+@media screen and (max-width: 700px) {
+  #app {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 100vh !important;
+  }
+
+  #stage {
+    position: relative !important;
+    display: flex !important;
+    flex: none !important;
+    order: 1 !important;
+    width: 100% !important;
+    height: 48vh !important;
+    min-height: 230px !important;
+    max-height: 480px !important;
+    margin: 0 0 14px 0 !important;
+    overflow: hidden !important;
+    z-index: 1 !important;
+    isolation: isolate !important;
+  }
+
+  #stage #photo {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    z-index: 1 !important;
+  }
+
+  #cams {
+    position: relative !important;
+    display: grid !important;
+    order: 2 !important;
+    flex: none !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: auto !important;
+    align-content: start !important;
+    gap: 9px !important;
+    margin: 0 0 14px 0 !important;
+    padding: 10px !important;
+    overflow: visible !important;
+    z-index: 2 !important;
+    isolation: isolate !important;
+  }
+
+  #cams .tile {
+    position: relative !important;
+    display: block !important;
+    inset: auto !important;
+    float: none !important;
+    width: 100% !important;
+    height: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    aspect-ratio: 4 / 3 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+
+  #cams .tile video {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+  }
+
+  #app footer {
+    position: relative !important;
+    order: 3 !important;
+    flex: none !important;
+    width: 100% !important;
+    margin-top: 0 !important;
+  }
+}
+
 </style>
 <div id="entry"><h1>COMMAND<br>LIVE.</h1><p>Prywatny pokaz i transmisja kamer</p><p><input id="code" placeholder="Kod pokoju"></p><p><input id="host" type="password" placeholder="Hasło prowadzącego (opcjonalne)"></p><button id="create">Utwórz pokój</button> <button id="join">Dołącz</button><p id="entryStatus"></p></div>
 <main id="app"><header><b style="color:#ff4164">COMMAND LIVE</b><small id="roomLabel"></small><small id="status">Połączono</small></header><div id="stage"><small id="empty">Prowadzący wybiera zdjęcia</small><img id="photo" hidden></div><div id="cams"></div><footer><button id="camera">Włącz tylną kamerę</button><button id="leave">Wyjdź</button><button id="share">Kopiuj link</button><span id="controls" hidden><label>＋ Zdjęcia<input type="file" id="files" accept="image/*" multiple hidden></label><button id="start">Start</button><button id="pause">Pauza</button><button id="next">Losuj</button></span><div id="progress"></div></footer>
