@@ -768,7 +768,7 @@ msg('Błąd zdjęcia: '+f.name);
 if(images.length&&!current)draw();
 };
 $('start').onclick=()=>{if(!current)return;running=true;deadline=Date.now()+remaining;send({type:'state',image:current,deadline,running})};$('pause').onclick=()=>{remaining=Math.max(0,deadline-Date.now());running=false;send({type:'state',image:current,deadline,running})};$('next').onclick=draw;
-$('camera').onclick=async()=>{try{if(localTrack){await room.localParticipant.unpublishTrack(localTrack);localTrack.stop();localTrack=null;$('camera').textContent='Włącz tylną kamerę'}else{localTrack=await createLocalVideoTrack({facingMode:'environment',resolution:{width:640,height:360,frameRate:15}});await room.localParticipant.publishTrack(localTrack);$('camera').textContent='Wyłącz kamerę'}render()}catch(e){msg('Kamera: '+e.message)}};
+$('camera').onclick=async()=>{try{if(localTrack){await room.localParticipant.unpublishTrack(localTrack);localTrack.stop();localTrack=null;$('camera').textContent='Włącz tylną kamerę'}else{localTrack=await createLocalVideoTrack({facingMode:'environment',resolution:{width:1280,height:720,frameRate:30}});await room.localParticipant.publishTrack(localTrack);$('camera').textContent='Wyłącz kamerę'}render()}catch(e){msg('Kamera: '+e.message)}};
 $('leave').onclick=async()=>{clearInterval(timer);await room.disconnect();location.href=location.pathname};$('share').onclick=async()=>{await navigator.clipboard.writeText(location.origin+location.pathname+'?room='+encodeURIComponent($('code').value));msg('Link skopiowany')};
 
 
@@ -821,6 +821,123 @@ $('leave').onclick=async()=>{clearInterval(timer);await room.disconnect();locati
      if(v) open(v);
    });
  }
+})();
+
+
+
+/* WAL69: wspólny film i czat */
+(()=>{
+ const video=document.getElementById('wal69-shared-video');
+ const chat=document.getElementById('wal69-chat-messages');
+ const input=document.getElementById('wal69-chat-input');
+ const urlInput=document.getElementById('wal69-video-url');
+ const status=document.getElementById('wal69-video-status');
+ const ownerControls=document.getElementById('wal69-owner-controls');
+ if(!video||!chat||!input||!urlInput)return;
+
+ const enc=new TextEncoder();
+ const dec=new TextDecoder();
+ let applyingRemote=false;
+ let lastSeekSent=0;
+
+ function ownerOf(p){
+   try{return !!JSON.parse(p?.metadata||'{}').owner}catch(e){return false}
+ }
+ function localIsOwner(){
+   return ownerOf(room.localParticipant);
+ }
+ function send(data){
+   if(!room?.localParticipant)return;
+   room.localParticipant.publishData(enc.encode(JSON.stringify(data)),{reliable:true});
+ }
+ function addMessage(name,message){
+   const line=document.createElement('div');
+   line.className='wal69-chat-message';
+   const who=document.createElement('b');
+   who.textContent=name+':';
+   const body=document.createElement('span');
+   body.textContent=message;
+   line.append(who,body);
+   chat.append(line);
+   chat.scrollTop=chat.scrollHeight;
+ }
+ function ownerCommand(data){
+   if(!localIsOwner())return;
+   send({wal69:true,...data});
+ }
+ function applyCommand(data){
+   if(data.action==='load'){
+     applyingRemote=true;
+     video.src=data.url;
+     video.load();
+     status.textContent='Film udostępniony przez prowadzącego';
+     applyingRemote=false;
+   }else if(data.action==='play'){
+     if(data.time!==undefined)video.currentTime=data.time;
+     video.play().catch(()=>{status.textContent='Dotknij filmu, aby zezwolić na odtwarzanie';});
+   }else if(data.action==='pause'){
+     video.pause();
+     if(data.time!==undefined)video.currentTime=data.time;
+   }else if(data.action==='seek'){
+     video.currentTime=data.time;
+   }
+ }
+ function receive(payload,participant){
+   let data;
+   try{data=JSON.parse(dec.decode(payload))}catch(e){return}
+   if(data.wal69!==true)return;
+   if(data.action==='chat'){
+     addMessage(participant?.identity||'Uczestnik',String(data.message||'').slice(0,1000));
+     return;
+   }
+   if(!ownerOf(participant))return;
+   applyCommand(data);
+ }
+ room.on('dataReceived',(payload,participant)=>receive(payload,participant));
+
+ function sendChat(){
+   const message=input.value.trim();
+   if(!message)return;
+   addMessage('Ty',message);
+   send({wal69:true,action:'chat',message});
+   input.value='';
+ }
+ document.getElementById('wal69-chat-send').onclick=sendChat;
+ input.addEventListener('keydown',e=>{if(e.key==='Enter')sendChat()});
+
+ document.getElementById('wal69-load-video').onclick=()=>{
+   if(!localIsOwner()){status.textContent='Tylko prowadzący może udostępnić film';return}
+   const url=urlInput.value.trim();
+   try{
+     const u=new URL(url);
+     if(!['http:','https:'].includes(u.protocol))throw Error();
+   }catch(e){status.textContent='Wpisz prawidłowy link HTTPS lub HTTP';return}
+   video.src=url;
+   video.load();
+   ownerCommand({action:'load',url});
+   status.textContent='Film udostępniony. Kliknij odtwarzanie.';
+ };
+
+ video.addEventListener('play',()=>{
+   if(!applyingRemote&&localIsOwner())ownerCommand({action:'play',time:video.currentTime});
+ });
+ video.addEventListener('pause',()=>{
+   if(!applyingRemote&&localIsOwner())ownerCommand({action:'pause',time:video.currentTime});
+ });
+ video.addEventListener('seeked',()=>{
+   if(!applyingRemote&&localIsOwner())ownerCommand({action:'seek',time:video.currentTime});
+ });
+ video.addEventListener('timeupdate',()=>{
+   if(!applyingRemote&&localIsOwner()&&Date.now()-lastSeekSent>5000){
+     lastSeekSent=Date.now();
+     ownerCommand({action:'seek',time:video.currentTime});
+   }
+ });
+
+ function updateOwnerUI(){
+   ownerControls.style.display=localIsOwner()?'flex':'none';
+ }
+ updateOwnerUI();
 })();
 
 </script></html>
