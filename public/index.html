@@ -488,7 +488,16 @@ async function send(data,dest){try{await room.localParticipant.publishData(enc.e
 function isOwner(p){try{return JSON.parse(p.metadata||'{}').owner===true}catch{return false}}
 function render(){const ps=[room.localParticipant,...room.remoteParticipants.values()];const el=$('cams');el.innerHTML='';const cols=Math.ceil(Math.sqrt(ps.length*1.7));el.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;el.style.gridTemplateRows=`repeat(${Math.ceil(ps.length/cols)},minmax(0,1fr))`;ps.forEach((p,i)=>{const tile=document.createElement('div');tile.className='tile';const track=[...p.videoTrackPublications.values()].find(x=>x.track)?.track;if(track)tile.append(track.attach());const name=document.createElement('span');name.textContent=i===0?'Ty':(isOwner(p)?'Prowadzący':'Uczestnik '+i);tile.append(name);el.append(tile)})}
 async function join(){try{const code=$('code').value.trim(),host=$('host').value;const r=await fetch('/.netlify/functions/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:code,host})});const d=await r.json();if(!r.ok)throw Error(d.error);owner=d.owner;room=new Room({adaptiveStream:true,dynacast:true});room.on(RoomEvent.TrackSubscribed,render).on(RoomEvent.TrackUnsubscribed,render).on(RoomEvent.LocalTrackPublished,render).on(RoomEvent.LocalTrackUnpublished,render).on(RoomEvent.ParticipantConnected,render).on(RoomEvent.ParticipantDisconnected,render).on(RoomEvent.DataReceived,(bytes,p)=>{try{const m=JSON.parse(dec.decode(bytes));if(m.type==='request'&&owner&&current)send({type:'state',image:current,deadline,running},p.identity);if(m.type==='state'&&isOwner(p)){show(m.image);running=m.running;deadline=m.deadline;msg(running?'Pokaz na żywo':'Pauza')}}catch{}});await room.connect(d.url,d.token);$('entry').style.display='none';$('app').style.display='grid';$('roomLabel').textContent=code;$('controls').hidden=!owner;render();if(!owner)send({type:'request'});timer=setInterval(()=>{if(running){const left=Math.max(0,deadline-Date.now());$('progress').style.width=(left/100)+'%';if(owner&&left===0)draw()}},100);history.replaceState(null,'','?room='+encodeURIComponent(code));}catch(e){$('entryStatus').textContent=e.message}}
-$('create').onclick=()=>{$('code').value=crypto.randomUUID();join()};$('join').onclick=join;
+$('create').onclick=()=>{
+ const code=$('code').value.trim();
+ if(!/^[a-zA-Z0-9_-]{8,64}$/.test(code)){
+   msg('Kod musi mieć od 8 do 64 znaków: litery, cyfry, _ lub -');
+   return;
+ }
+ $('code').value=code;
+ $('host').value=$('host').value.trim();
+ join();
+};$('join').onclick=join;
 $('files').onchange=async e=>{
 for(const f of e.target.files){
 try{
