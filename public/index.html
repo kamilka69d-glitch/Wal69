@@ -471,6 +471,128 @@ small, label {
   }
 }
 
+
+
+/* WAL69_CAMERA_LAYOUT_FIXED */
+#stage {
+  position: relative !important;
+  display: flex !important;
+  width: 100% !important;
+  height: min(55vh, 560px) !important;
+  min-height: 220px !important;
+  margin: 0 0 18px !important;
+  overflow: hidden !important;
+  isolation: isolate !important;
+  z-index: 1 !important;
+}
+
+#stage #photo {
+  position: relative !important;
+  z-index: 1 !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+}
+
+#cams {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit,minmax(150px,1fr)) !important;
+  grid-auto-rows: auto !important;
+  gap: 12px !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 18px 0 !important;
+  padding: 14px !important;
+  overflow: visible !important;
+  isolation: isolate !important;
+  z-index: 2 !important;
+  background: #211d30 !important;
+  border: 1px solid rgba(190,160,255,.2) !important;
+  border-radius: 18px !important;
+}
+
+#cams .tile {
+  position: relative !important;
+  inset: auto !important;
+  float: none !important;
+  width: 100% !important;
+  height: auto !important;
+  min-width: 0 !important;
+  aspect-ratio: 16 / 9 !important;
+  overflow: hidden !important;
+  background: #090910 !important;
+  border: 1px solid rgba(190,160,255,.25) !important;
+  border-radius: 12px !important;
+}
+
+#cams .tile video {
+  display: block !important;
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+
+#cams .tile span {
+  position: absolute !important;
+  left: 7px !important;
+  bottom: 7px !important;
+  z-index: 3 !important;
+  padding: 5px 9px !important;
+  border-radius: 7px !important;
+  background: rgba(0,0,0,.75) !important;
+  color: white !important;
+  font-size: 12px !important;
+}
+
+@media(max-width:600px) {
+  #cams {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  }
+}
+
+
+/* WAL69_CAMERA_FULLSCREEN */
+#cams .tile { position:relative!important; }
+#cams .tile .cam-fullscreen {
+  position:absolute!important;
+  top:9px!important;
+  right:9px!important;
+  z-index:20!important;
+  width:40px!important;
+  height:40px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border:0!important;
+  border-radius:12px!important;
+  background:rgba(15,12,25,.85)!important;
+  color:white!important;
+  font-size:25px!important;
+  cursor:pointer!important;
+}
+#cams .tile video:fullscreen {
+  width:100vw!important;
+  height:100vh!important;
+  object-fit:contain!important;
+  background:#000!important;
+}
+#cams .tile:fullscreen {
+  width:100vw!important;
+  height:100vh!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  background:#000!important;
+}
+#cams .tile:fullscreen video {
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+}
+
 </style>
 <div id="entry"><h1>COMMAND<br>LIVE.</h1><p>Prywatny pokaz i transmisja kamer</p><p><input id="code" placeholder="Kod pokoju"></p><p><input id="host" type="password" placeholder="Hasło prowadzącego (opcjonalne)"></p><button id="create">Utwórz pokój</button> <button id="join">Dołącz</button><p id="entryStatus"></p></div>
 <main id="app"><header><b style="color:#ff4164">COMMAND LIVE</b><small id="roomLabel"></small><small id="status">Połączono</small></header><div id="stage"><small id="empty">Prowadzący wybiera zdjęcia</small><img id="photo" hidden></div><div id="cams"></div><footer><button id="camera">Włącz tylną kamerę</button><button id="leave">Wyjdź</button><button id="share">Kopiuj link</button><span id="controls" hidden><label>＋ Zdjęcia<input type="file" id="files" accept="image/*" multiple hidden></label><button id="start">Start</button><button id="pause">Pauza</button><button id="next">Losuj</button></span><div id="progress"></div></footer>
@@ -486,7 +608,22 @@ function msg(s){$('status').textContent=s}function draw(){if(!images.length)retu
 function show(src){if(!src)return;$('photo').src=src;$('photo').hidden=false;$('empty').hidden=true}
 async function send(data,dest){try{await room.localParticipant.publishData(enc.encode(JSON.stringify(data)),{reliable:true,...(dest?{destinationIdentities:[dest]}:{})})}catch(e){msg('Błąd synchronizacji: '+e.message)}}
 function isOwner(p){try{return JSON.parse(p.metadata||'{}').owner===true}catch{return false}}
-function render(){const ps=[room.localParticipant,...room.remoteParticipants.values()];const el=$('cams');el.innerHTML='';const cols=Math.ceil(Math.sqrt(ps.length*1.7));el.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;el.style.gridTemplateRows=`repeat(${Math.ceil(ps.length/cols)},minmax(0,1fr))`;ps.forEach((p,i)=>{const tile=document.createElement('div');tile.className='tile';const track=[...p.videoTrackPublications.values()].find(x=>x.track)?.track;if(track)tile.append(track.attach());const name=document.createElement('span');name.textContent=i===0?'Ty':(isOwner(p)?'Prowadzący':'Uczestnik '+i);tile.append(name);el.append(tile)})}
+function render(){const ps=[room.localParticipant,...room.remoteParticipants.values()];const el=$('cams');el.innerHTML='';const cols=Math.ceil(Math.sqrt(ps.length*1.7));el.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;el.style.gridTemplateRows=`repeat(${Math.ceil(ps.length/cols)},minmax(0,1fr))`;ps.forEach((p,i)=>{const tile=document.createElement('div');tile.className='tile';const track=[...p.videoTrackPublications.values()].find(x=>x.track)?.track;if(track)tile.append(track.attach());const name=document.createElement('span');name.textContent=i===0?'Ty':(isOwner(p)?'Prowadzący':'Uczestnik '+i);tile.append(name);
+const full=document.createElement('button');
+full.className='cam-fullscreen';
+full.type='button';
+full.textContent='⛶';
+full.title='Powiększ kamerę';
+full.onclick=async ev=>{
+  ev.stopPropagation();
+  const video=tile.querySelector('video');
+  try {
+    if(video && video.requestFullscreen) await video.requestFullscreen();
+    else if(tile.requestFullscreen) await tile.requestFullscreen();
+  } catch(e) { console.error('Nie można uruchomić pełnego ekranu:',e); }
+};
+tile.append(full);
+el.append(tile)})}
 async function join(){try{const code=$('code').value.trim(),host=$('host').value;const r=await fetch('/.netlify/functions/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:code,host})});const d=await r.json();if(!r.ok)throw Error(d.error);owner=d.owner;room=new Room({adaptiveStream:true,dynacast:true});room.on(RoomEvent.TrackSubscribed,render).on(RoomEvent.TrackUnsubscribed,render).on(RoomEvent.LocalTrackPublished,render).on(RoomEvent.LocalTrackUnpublished,render).on(RoomEvent.ParticipantConnected,render).on(RoomEvent.ParticipantDisconnected,render).on(RoomEvent.DataReceived,(bytes,p)=>{try{const m=JSON.parse(dec.decode(bytes));if(m.type==='request'&&owner&&current)send({type:'state',image:current,deadline,running},p.identity);if(m.type==='state'&&isOwner(p)){show(m.image);running=m.running;deadline=m.deadline;msg(running?'Pokaz na żywo':'Pauza')}}catch{}});await room.connect(d.url,d.token);$('entry').style.display='none';$('app').style.display='grid';$('roomLabel').textContent=code;$('controls').hidden=!owner;render();if(!owner)send({type:'request'});timer=setInterval(()=>{if(running){const left=Math.max(0,deadline-Date.now());$('progress').style.width=(left/100)+'%';if(owner&&left===0)draw()}},100);history.replaceState(null,'','?room='+encodeURIComponent(code));}catch(e){$('entryStatus').textContent=e.message}}
 $('create').onclick=()=>{
  const code=$('code').value.trim();
